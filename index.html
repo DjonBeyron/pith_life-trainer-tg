@@ -41,7 +41,7 @@ body{background:#0e1013;color:#e0e0e0;font-family:'Montserrat','Comfortaa',syste
 .sheen{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .sheen::before{content:'';position:absolute;top:0;bottom:0;left:0;width:300%;background-image:linear-gradient(100deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.18) 43%,rgba(255,255,255,.55) 47%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.55) 53%,rgba(255,255,255,.18) 57%,rgba(255,255,255,0) 64%);transform:translateX(-66.7%);opacity:0;animation:sheen .7s cubic-bezier(.35,0,.25,1) .05s 2 both}
 @keyframes sheen{0%{transform:translateX(-66.7%);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translateX(6.7%);opacity:0}}
-.row.mid{justify-content:center;margin:20px 0}
+.row.mid{justify-content:center;margin:0;padding:20px 0}
 .bubble.sys{background:none;padding:2px 0;color:#6f7885;font-size:12px;max-width:100%;text-align:center;border-radius:0}
 .bubble.emo{background:none;padding:0 4px;font-size:30px;line-height:1.2}
 .bubble.hint.bad{background:rgba(248,113,113,.10);color:#f87171}
@@ -98,6 +98,14 @@ body{background:#0e1013;color:#e0e0e0;font-family:'Montserrat','Comfortaa',syste
 .phrasePanel{position:fixed;left:0;right:0;bottom:0;background:#1a1d22;border-top:1px solid #2a2d35;transform:translateY(100%);z-index:80;padding-bottom:var(--safe-b)}
 .phrasePanel.show{transform:translateY(0)}
 .phraseInner{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:12px 16px 14px}
+.duoTabs{display:none;gap:8px;max-width:600px;margin:0 auto;padding:10px 16px 0}.duoTabs.on{display:flex}.duoTabs button{flex:1;border:1px solid #2a2d35;background:#14171c;color:#8a8f99;border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}.duoTabs button.on{border-color:#35c27e;color:#e8ecf4;background:#17241f}.duoTabs button.ok::after{content:" ✓";color:#35c27e}.phrasePanel.duoDone .phraseInner{pointer-events:none;opacity:.55}
+.ladWrap.p2{filter:hue-rotate(-88deg)}.duoDlg .bubble.lad{padding-bottom:18px}.duoDlg .row.mid{margin:0;padding:8px 0}
+.duoTabs button.t1.on{border-color:#8b5cf6;background:#1e1736;color:#efe9ff}.duoTabs button.t2.on{border-color:#22b8cf;background:#0f2b33;color:#e3fbff}.duoTabs button.t1.ok::after{color:#a78bfa}.duoTabs button.t2.ok::after{color:#22d3ee}
+.phrasePanel.p1 .phraseAnswerRow.filled{border-color:rgba(167,139,250,.55)}.phrasePanel.p2 .phraseAnswerRow.filled{border-color:rgba(34,211,238,.55)}
+.phrasePanel.p1 .phraseChip{border-color:#2d2748}.phrasePanel.p2 .phraseChip{border-color:#1d3a42}
+.phrasePanel.p1 .phraseAnswerRow,.phrasePanel.p2 .phraseAnswerRow{row-gap:0;align-content:center}.phrasePanel.p1 .phraseAnswerChip,.phrasePanel.p2 .phraseAnswerChip{line-height:1.1;padding:0 3px}
+.bubble.trv.p1,.bubble.me.ok.trx.p1{color:#b9a3ff}.bubble.trv.p2,.bubble.me.ok.trx.p2{color:#4fdcec}
+.bubble.me.p1{background:#241a45}.bubble.me.p2{background:#0f2f38}
 .phraseCounter{font-size:11px;color:#555d72;text-align:right;letter-spacing:.02em;opacity:0;transition:opacity .3s;min-height:16px}.phraseCounter.on{opacity:1}
 .phraseAnswerRow{min-height:50px;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;justify-content:center;transition:border-color .2s,background .2s}
 .phraseAnswerRow.filled{border-color:rgba(255,255,255,.22)}
@@ -219,6 +227,7 @@ body{background:#0e1013;color:#e0e0e0;font-family:'Montserrat','Comfortaa',syste
 <div class="veil" id="veil"><span class="spin"></span></div>
 <div id="app"><div class="playerFeed" id="outer"><div class="inner" id="inner"><div id="feed"></div><div id="spacer"></div></div></div></div>
 <div class="phrasePanel" id="panel">
+ <div class="duoTabs" id="duoTabs"></div>
  <div class="phraseInner">
   <div class="phraseCounter" id="cnt"></div>
   <div class="phraseAnswerRow" id="rowA"></div>
@@ -253,7 +262,7 @@ function L(m){var d=((Date.now()-t0)/1000).toFixed(2);LG.push(d+" "+m);if(LG.len
 window.__L=L;
 function tg(){var w=window.Telegram&&Telegram.WebApp;return w?("tg "+w.platform+" v"+w.version+" vh="+w.viewportHeight+" stable="+w.viewportStableHeight+" exp="+w.isExpanded):"без Telegram"}
 function snap(why){var f=document.getElementById("feed"),o=document.getElementById("outer"),p=document.getElementById("panel"),lr=f&&f.lastElementChild,vv=window.visualViewport;return why+": scrollTop="+Math.round(o?o.scrollTop:0)+" scrollH="+(o?o.scrollHeight:0)+"/"+(o?o.clientHeight:0)+" docScroll="+Math.round(scrollY)+" inner="+innerWidth+"x"+innerHeight+(vv?" vv="+Math.round(vv.width)+"x"+Math.round(vv.height)+"+"+Math.round(vv.offsetTop):"")+" panel="+(p&&p.classList.contains("show")?"показана h"+p.offsetHeight:"скрыта")+" feedH="+(f?f.offsetHeight:0)+" последнее.bottom="+(lr?Math.round(lr.getBoundingClientRect().bottom):"-")+" msgs="+(f?f.children.length:0)}
-var PAGE_V="2026-11-23.53-lad";window.__PV=PAGE_V;window.__pf={fr:0,jk:0,w:0};L("страница версия "+PAGE_V);L("старт: "+navigator.userAgent);L(tg());L(snap("начало"));
+var PAGE_V="2026-11-27.57-duo";window.__PV=PAGE_V;window.__pf={fr:0,jk:0,w:0};L("страница версия "+PAGE_V);L("старт: "+navigator.userAgent);L(tg());L(snap("начало"));
 window.addEventListener("error",function(e){L("ОШИБКА: "+e.message+" @"+(e.filename||"").split("/").pop()+":"+e.lineno)});
 window.addEventListener("unhandledrejection",function(e){L("ОШИБКА промиса: "+(e.reason&&e.reason.message||e.reason))});
 // самообновление: Safari и GitHub Pages держат старый HTML в кэше. Раз за сессию страница запрашивает свежую копию и, если версия другая, перезагружается
@@ -391,6 +400,28 @@ function start(C){
  var toks=C.e.split(/\s+/),dec=[];[P,G,E].forEach(function(l){dec.push(pick1(l,toks.map(norm).concat(dec)))});
  var bank=shuf(toks.concat(dec)),placed=[],cur=0,used={},red=[],busy=false,wrongN=TRIES-S.left;
  var PANEL_AT=0,checkedSig="",phText="Собери фразу...";
+ // ── Repeat DUO: в задании есть вторая реплика диалога (d): два голосовых-лесенки подряд, две сборки фразы и два перевода; активную выбирают вкладками.
+ // Без d (и без лесенок у обеих реплик) страница работает как раньше.
+ var DUO=!!(C.d&&C.d.e&&C.d.a&&C.d.l&&C.d.l.length&&C.l&&C.l.length),PI=0,MODE="ph",ARR=[],PARTS=[],TPS=[];
+ if(DUO){
+  var KEY2="trainer:"+C.d.e+(C.t?":"+C.t:"")+":d",S2={left:TRIES,until:0,solved:false};
+  try{var s2=JSON.parse(localStorage.getItem(KEY2)||"null");if(s2)S2=s2}catch(e){}
+  if(S2.solved&&S2.solvedAt&&Date.now()>=S2.solvedAt+LOCK_H*3600000){S2={left:TRIES,until:0,solved:false};try{localStorage.removeItem(KEY2)}catch(e){}}
+  if(S2.until&&Date.now()>=S2.until)S2={left:TRIES,until:0,solved:false};
+  var t2=C.d.e.split(/\s+/),dec2=[];[P,G,E].forEach(function(l){dec2.push(pick1(l,t2.map(norm).concat(dec2)))});
+  PARTS=[{S:S,KEY:KEY,toks:toks,bank:bank,placed:placed,cur:cur,used:used,red:red,wrongN:wrongN,checkedSig:checkedSig,e:C.e,r:C.r,ro:C.ro},
+   {S:S2,KEY:KEY2,toks:t2,bank:shuf(t2.concat(dec2)),placed:[],cur:0,used:{},red:[],wrongN:TRIES-S2.left,checkedSig:"",e:C.d.e,r:C.d.r,ro:C.d.ro}];ARR=PARTS}
+ function partStash(){if(!DUO)return;var p=ARR[PI];if(MODE==="ph"){p.S=S;p.KEY=KEY}p.toks=toks;p.bank=bank;p.placed=placed;p.cur=cur;p.used=used;p.red=red;p.wrongN=wrongN;p.checkedSig=checkedSig}
+ function partLoad(i){var p=ARR[i];PI=i;if(MODE==="ph"){S=p.S;KEY=p.KEY}toks=p.toks;bank=p.bank;placed=p.placed;cur=p.cur;used=p.used;red=p.red;wrongN=p.wrongN;checkedSig=p.checkedSig}
+ function partDone(i){return MODE==="ph"?(i===PI?S:ARR[i].S).solved:!!ARR[i].done}
+ function duoAll(){return ARR.every(function(x,i){return partDone(i)})}
+ function tabsDraw(){var t=$("#duoTabs");if(!t)return;if(!DUO){t.className="duoTabs";return}t.className="duoTabs on";t.innerHTML="";ARR.forEach(function(x,i){var b=document.createElement("button");b.type="button";b.className="t"+(i+1)+(i===PI?" on":"")+(partDone(i)?" ok":"");b.textContent=(MODE==="ph"?"Фраза ":"Перевод ")+(i+1);b.onclick=function(){partSwitch(i)};t.appendChild(b)})}
+ function partSwitch(i){if(!DUO||i===PI||busy||panelMoving)return;partStash();partLoad(i);draw()}
+ // воспроизведение фразы переключает вкладку сборщика на неё (если панель уже открыта и сборщик свободен)
+ function sysT(t,fn,pre,post){later(function(){sys(t);if(fn)later(fn,post==null?650:post)},pre==null?600:pre)}
+ function duoFollow(i){if(DUO&&MODE==="ph"&&panel.classList.contains("show")&&!busy&&!panelMoving&&i!==PI)partSwitch(i)}
+ // панель не должна прыгать при переключении вкладок: берём максимальную высоту по обеим фразам; под ответ всегда резервируем две строки
+ function duoMeasure(){if(!DUO)return;panel.style.minHeight="";rowA.style.minHeight="78px";var keep=PI,h=0;partStash();ARR.forEach(function(x,i){partLoad(i);draw();h=Math.max(h,panel.offsetHeight)});partLoad(keep);draw();if(h>0)panel.style.minHeight=h+"px"}
  function sigNow(){return placed.map(function(p){return p.i}).join(",")}
  // «фраза не полная»: текст меняется при повторах; смайликов у неполной и неверной попытки нет
  var INC_TXT=["Ты на верном пути, фраза не полная","Уже ближе, но фраза ещё не полная","Почти получилось, не хватает слов","Хорошо идёшь, добавь недостающие слова","Правильное начало, продолжай собирать"],incN=0;
@@ -524,8 +555,13 @@ function start(C){
  rowA.addEventListener("pointerup",function(){drag=null});
  rowA.addEventListener("pointercancel",function(){drag=null});
  function drawTries(){}
- function draw(){var n=placed.length;drawBank();drawRow(true);chk.disabled=!n||busy||locked()||(checkedSig!==""&&sigNow()===checkedSig);drawTries();var c=$("#cnt");c.textContent="выбрано "+n+" "+wordForm(n)+" из "+toks.length;c.classList.toggle("on",wrongN>=2)}
- function openPanel(){TS.step("panel");PANEL_AT=Date.now();curPanel=panel;runPanel(true)}
+ function draw(){var n=placed.length;drawBank();drawRow(true);chk.disabled=!n||busy||locked()||(checkedSig!==""&&sigNow()===checkedSig);drawTries();var c=$("#cnt");c.textContent="выбрано "+n+" "+wordForm(n)+" из "+toks.length;c.classList.toggle("on",wrongN>=2);if(DUO){panel.classList.toggle("duoDone",partDone(PI));panel.classList.toggle("p1",PI===0);panel.classList.toggle("p2",PI===1);tabsDraw()}}
+ // решена одна из двух фраз: ответ уходит в ленту, панель остаётся и переключается на вторую
+ function duoNext(){var k=PI;sysT((k+1)+" фраза",function(){var me=msg("me ok",esc(ARR[k].e),true),sh=document.createElement("span");sh.className="sheen";me.classList.add(k?"p2":"p1");me.appendChild(sh);
+  later(function(){busy=false;checkedSig=sigNow();var o=-1;ARR.forEach(function(x,i){if(o<0&&!partDone(i))o=i});if(o<0)o=k===0?1:0;partSwitch(o)},1100)},500)}
+ // перед выездом сборщика: играет 2-я лесенка, выезжаем со 2-й фразой; играет 1-я или ничего, с 1-й (если 1-я уже решена, то с несделанной)
+ function duoPickOpen(){if(!DUO||MODE!=="ph")return;var pl=(window.__ladPlaying||[]).filter(function(x){return x.f()}).map(function(x){return x.t}),i=pl.indexOf(2)>=0?1:pl.indexOf(1)>=0?0:0;if(pl.length===0&&partDone(0)&&!partDone(1))i=1;if(i!==PI){partStash();partLoad(i);draw()}}
+ function openPanel(){duoPickOpen();TS.step("panel");PANEL_AT=Date.now();curPanel=panel;runPanel(true)}
  function closePanel(done){curPanel=panel;runPanel(false,done)}
  function lockUi(){if(!locked())return;panel.classList.add("locked");$("#lc").textContent=leftTxt(S.until-Date.now());$("#lt").innerHTML="Откроется <span>"+atTxt(S.until).replace(/^в /,"в ")+"</span>";if(!panel.classList.contains("show"))runPanel(true);else spacerSync()}
  function leftTxt(ms){var m=Math.ceil(ms/60000),h=Math.floor(m/60);return h+" ч "+("0"+(m%60)).slice(-2)+" мин"}
@@ -619,26 +655,49 @@ function start(C){
    if(left<=0){TS.track("tr_giveup",{attempt:press,props:{}});later(function(){closePanel(function(){showTranslation("Вот как это переводится:",done)})},900);return}
    later(function(){msg("hint bad","Не совсем. Попробуй ещё раз.");later(function(){later(function(){sys(triesLeft(left))},700);rowA.classList.remove("err");red=[];busy=false;draw()},REACT+200)},900)};
   draw();TS.step("tr_panel");curPanel=panel;runPanel(true)}
+ // перевод двух реплик: два блока сборки (вкладки «Перевод 1/2»), у каждого три попытки; когда оба закончены, идём дальше
+ function startRuDuo(done){
+  MODE="tr";partStash();
+  var W=function(t){return String(t).split(/\s+/).map(function(w){return w.replace(/^[^\wа-яА-ЯёЁ]+|[^\wа-яА-ЯёЁ]+$/g,"")}).filter(Boolean)};
+  TPS=PARTS.map(function(pp){var rt=W(pp.r),names=rt.map(normRu),dec=[];[RP,RG,RE].forEach(function(l){var d=pickRu(l,names.concat(dec.map(normRu)));if(d)dec.push(d)});
+   var altK=(Array.isArray(pp.ro)?pp.ro:[]).map(function(o){return W(o).map(normRu)}).filter(function(a){return a.length});
+   return{toks:rt,bank:shuf(rt.concat(dec)),placed:[],cur:0,used:{},red:[],wrongN:0,checkedSig:"",names:names,altK:altK,left:3,press:0,incR:0,done:false,r:pp.r}});
+  ARR=TPS;PI=0;partLoad(0);busy=false;phText="Собери перевод...";duoMeasure();
+  function tmsg(t,fn){var k=PI;sysT("Перевод "+(k+1),function(){var me=msg("me ok",esc(t),true),sh=document.createElement("span");sh.className="sheen";me.classList.add("trx",k?"p2":"p1");me.appendChild(sh);fit(me);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit(me)});later(function(){fit(me)},400);if(fn)later(fn,900)},500)}
+  function afterPart(){partStash();if(TPS.every(function(x){return x.done})){busy=true;later(function(){closePanel(function(){later(function(){done(Math.max(TPS[0].press,TPS[1].press))},1000)})},700);return}
+   later(function(){busy=false;var o=TPS[0].done?1:0;partSwitch(o)},1000)}
+  chk.onclick=function(){
+   var T=TPS[PI];if(busy||!placed.length||T.done)return;T.press++;var press=T.press;
+   var keyP=placed.map(function(p){return normRu(p.w)}),best=T.names,bestN=-1;
+   [T.names].concat(T.altK).forEach(function(o){var n=0;keyP.forEach(function(w,k){if(w===o[k])n++});if(n>bestN){bestN=n;best=o}});
+   var right=[T.names].concat(T.altK).some(function(o){return keyP.length===o.length&&keyP.every(function(w,k){return w===o[k]})}),pref=[T.names].concat(T.altK).some(function(o){return keyP.length<o.length&&keyP.every(function(w,k){return w===o[k]})});
+   if(right){TS.track("tr_solved",{attempt:press,props:{part:PI+1}});busy=true;snd("answer-correct");chk.disabled=true;T.done=true;later(function(){fireBurst(24,4);tmsg(T.r,afterPart)},700);return}
+   if(pref){TS.track("tr_check",{attempt:press,props:{r:"inc"}});msg("hint",INC_TXT[T.incR++%INC_TXT.length]);checkedSig=sigNow();chk.disabled=true;return}
+   checkedSig=sigNow();busy=true;T.left--;TS.track("tr_check",{attempt:press,props:{r:"wrong"}});snd("answer-wrong");red=placed.map(function(p){return p.i});drawRow(false);rowA.classList.add("err");
+   msg("me err",esc(placed.map(function(p){return p.w}).join(" ")),true);
+   if(T.left<=0){TS.track("tr_giveup",{attempt:press,props:{part:PI+1}});T.done=true;later(function(){var k=PI;sysT("Перевод "+(k+1),function(){var m=msg("trv",TR_ICON+esc(T.r));m.classList.add(k?"p2":"p1");later(afterPart,900)},0)},900);return}
+   later(function(){msg("hint bad","Не совсем. Попробуй ещё раз.");later(function(){later(function(){sys(triesLeft(T.left))},700);rowA.classList.remove("err");red=[];busy=false;draw()},REACT+200)},900)};
+  draw();TS.step("tr_panel");curPanel=panel;runPanel(true)}
  function translateStep(done){
-  if(!C.r){done();return}
-  typing(2000,function(){msg("","Что значит эта фраза?");
+  if(!C.r&&!(DUO&&C.d.r)){done();return}
+  typing(2000,function(){msg("",DUO?"Что значат эти реплики?":"Что значит эта фраза?");
    later(function(){TS.step("tr_choice");curPanel=cwp;runPanel(true);
     var btns=cwp.querySelectorAll(".cwBtn"),taken=false;
     [].forEach.call(btns,function(b){b.disabled=false;b.className="cwBtn";b.onclick=function(){if(taken)return;taken=true;var k=b.getAttribute("data-k");TS.track("tr_choice",{props:{c:k}});
      snd("message-in",.4);
      [].forEach.call(btns,function(o){o.disabled=true;o.classList.add(o===b?"pick":"dim")});
      later(function(){curPanel=cwp;runPanel(false,function(){
-      if(k==="reveal"){msg("trv",TR_ICON+esc(C.r));later(done,1000)}
-      else{msg("me pick",esc(b.textContent),true);later(function(){typing(1400,function(){msg("","Тогда собери перевод из слов.");later(function(){startRu(done)},1400)})},500)}})},760)}})},2000)})}
+      if(k==="reveal"){if(DUO){sysT("Перевод 1",function(){var a=msg("trv",TR_ICON+esc(C.r));a.classList.add("p1");later(function(){sysT("Перевод 2",function(){var b=msg("trv",TR_ICON+esc(C.d.r));b.classList.add("p2");later(done,1000)},0)},900)},0)}else{msg("trv",TR_ICON+esc(C.r));later(done,1000)}}
+      else{msg("me pick",esc(b.textContent),true);later(function(){typing(1400,function(){msg("",DUO?"Тогда собери переводы из слов.":"Тогда собери перевод из слов.");later(function(){if(DUO)startRuDuo(done);else startRu(done)},1400)})},500)}})},760)}})},2000)})}
  // ответ → пауза → смайлик-салют → «Как думаешь, как переводится?» → выбор → перевод → мотивация → точки → «Скоро выйдет полный разбор» → точки → «Выйти»
  function finale(fire){
-  var att=S.att||0,pubP=TS.pub();TS.step("finale");
-  var me=msg("me ok",esc(C.e),true);var sh=document.createElement("span");sh.className="sheen";me.appendChild(sh);
+  var att=DUO?Math.max(ARR[0].S.att||0,ARR[1].S.att||0):(S.att||0),pubP=TS.pub();TS.step("finale");
+  if(!DUO){var me=msg("me ok",esc(C.e),true);var sh=document.createElement("span");sh.className="sheen";me.appendChild(sh)}
   if(fire){snd("xp-gain")}
   later(function(){emo("🎉");
    later(function(){translateStep(function(ru){
     later(function(){typing(2200,function(){pubP.then(function(g){msg("",motivation(att,ru).map(function(x){return"<span class=\"ln\">"+esc(x)+"</span>"}).join(""));var gl=globalLine(att,g);if(gl)later(function(){sys(gl)},1000);
-     later(function(){typing(2800,function(){msg("","Скоро выйдет полный разбор этой фразы");
+     later(function(){typing(2800,function(){msg("",DUO?"Скоро выйдет полный разбор этого диалога":"Скоро выйдет полный разбор этой фразы");
       later(function(){typing(1800,exitBtn)},900)})},1900)})},pubP)},1300)})},1200)},fire?3300:300)}
 
  chk.onclick=function(){
@@ -646,7 +705,7 @@ function start(C){
   S.press=(S.press||0)+1;save();var PR=S.press;
   var marks=placed.map(function(p,k){return norm(p.w)===norm(toks[k]||"")}),right=placed.length===toks.length&&marks.every(Boolean);
   if(right){busy=true;S.solved=true;S.att=PR;S.solvedAt=Date.now();save();TS.solved();TS.track("check",{attempt:PR,props:{r:"ok"}});TS.track("solved",{attempt:PR,props:{pms:Date.now()-PANEL_AT}});snd("answer-correct");chk.disabled=true;
-   later(function(){fireBurst(30,4);later(function(){fireBurst(18,4)},260);closePanel();later(function(){finale(true)},420)},700);return}
+   later(function(){fireBurst(30,4);later(function(){fireBurst(18,4)},260);if(DUO){partStash();if(!duoAll()){duoNext();return}var k2=PI;closePanel();sysT((k2+1)+" фраза",function(){var me2=msg("me ok",esc(ARR[k2].e),true),sh2=document.createElement("span");sh2.className="sheen";me2.classList.add(k2?"p2":"p1");me2.appendChild(sh2);later(function(){finale(true)},900)},500);return}closePanel();later(function(){finale(true)},420)},700);return}
   if(placed.length<toks.length&&marks.every(Boolean)){TS.track("check",{attempt:PR,props:{r:"inc",words:placed.length}});var ix=incN++%INC_TXT.length;msg("hint",INC_TXT[ix]);checkedSig=sigNow();chk.disabled=true;return}
   // неверно: ответ в чат, смайлик, подсказка учителя и системное сообщение с числом оставшихся попыток
   checkedSig=sigNow();busy=true;S.left--;wrongN++;save();TS.track("check",{attempt:PR,props:{r:"wrong",words:placed.length}});snd("answer-wrong");red=placed.map(function(p){return p.i});drawRow(false);rowA.classList.add("err");drawTries();
@@ -663,7 +722,7 @@ function start(C){
  function clickData(sr){if(!CLICK){var bin=atob(CLICK_B64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);CLICK=new Float32Array(u.buffer)}
   if(sr===48000)return CLICK;var n=Math.max(1,Math.round(CLICK.length*sr/48000)),o=new Float32Array(n);for(var j=0;j<n;j++){var q=j*48000/sr,k=Math.floor(q),f=q-k;o[j]=(CLICK[k]||0)*(1-f)+(CLICK[k+1]||0)*f}return o}
  function wordWord(n){var a=n%10,b=n%100;return b>=11&&b<=14?"слов":a===1?"слово":a>=2&&a<=4?"слова":"слов"}
- function ladderBubble(buf,words,onHeard,onReady){
+ function ladderBubble(buf,words,onHeard,onReady,tone,onPlay){
   var ac=acx();if(!buf||!ac||!words||!words.length)return null;
   var sr=buf.sampleRate,data=buf.getChannelData(0),n=words.length,TG=10/60,PERIOD=.85;
   function curve(x){x=Math.max(0,Math.min(1,x));return Math.pow(x,1.5)}
@@ -671,7 +730,7 @@ function start(C){
    var L=Math.min(o.length,Math.ceil(fl*sr)),R=Math.min(o.length,Math.ceil(fr*sr));for(i=0;i<L;i++)o[i]*=curve(i/(fl*sr));for(i=0;i<R;i++)o[o.length-1-i]*=curve(i/(fr*sr));return o}
   function peak(a,b){var i0=Math.max(0,Math.floor(a*sr)),i1=Math.min(data.length,Math.ceil(b*sr)),m=0;for(var i=i0;i<i1;i++){var v=data[i]<0?-data[i]:data[i];if(v>m)m=v}return m}
   var vmax=1e-6,k;for(k=0;k<n;k++)vmax=Math.max(vmax,peak(words[k].a,words[k].b));
-  var h=document.createElement("div");h.className="ladWrap";var tiles="";
+  var h=document.createElement("div");h.className="ladWrap"+(tone===2?" p2":"");var tiles="";
   for(k=0;k<n;k++){tiles+='<div class="ladT lkl lkr kl kr" data-i="'+k+'" style="width:'+Math.max(18,4*Math.round(((72+(words[k].b-words[k].a)*110)*.6-2)/4)+2)+'px"><canvas></canvas><i class="lb"></i></div>'+(k<n-1?'<div class="ladJ" data-j="'+k+'"><b></b><i></i></div>':"")}
   h.innerHTML='<div class="ladRow pre"><div class="ladBr"><svg class="ladBsv"><path d=""/></svg><span class="ladBl"></span></div>'+tiles+'<div class="ladR"><i class="lb"></i></div></div>';
   var b=msg("lad",h);b.parentNode.classList.add("ladRowWrap");
@@ -767,6 +826,7 @@ function start(C){
   function introPlay(){
    if(iDone||iBusy&&!iSrc)return;
    if(iSrc){iBusy=false;iReset();return}
+   others();
    (window.__vp||[]).forEach(function(f){try{f()}catch(e){}});
    if(ac.state==="suspended")try{ac.resume()}catch(e){}
    if(window.TS)TS.track("ladder_intro_play");var s1=ac.createBufferSource();s1.buffer=buf;s1.connect(ac.destination);iSrc=s1;iBusy=true;var t0=ac.currentTime,d=buf.duration;
@@ -786,8 +846,13 @@ function start(C){
   if(window.ResizeObserver)new ResizeObserver(function(){if(!cur)paintAll()}).observe(h);
   function group(i){var a=i,b=i;while(a>0&&link[a-1])a--;while(b<n-1&&link[b])b++;return[a,b]}
   function stop(){cancelAnimationFrame(raf);raf=0;if(src){try{src.onended=null;src.stop()}catch(e){}src=null}cur=null;br.classList.remove("on");T.forEach(function(el){el.classList.remove("on")});paintAll()}
-  window.__ladStop=function(){if(cur||src)stop();if(iSrc&&!iDone){iBusy=false;iReset()}};
-  function play(i,force){var g=group(i),a=g[0],b=g[1];if(!force&&cur&&cur.a===a&&cur.b===b){stop();return}(window.__vp||[]).forEach(function(f){try{f()}catch(e){}});
+  var myStop=function(){if(cur||src)stop();if(iSrc&&!iDone){iBusy=false;iReset()}};
+  (window.__ladders=window.__ladders||[]).push(myStop);
+  (window.__ladPlaying=window.__ladPlaying||[]).push({t:tone||1,f:function(){return !!(cur||src||iSrc)}});
+  // одна лесенка на всех: запуск одной ставит на паузу другую; в диалоге сборщик переключается на фразу, которая играет
+  function others(){(window.__ladders||[]).forEach(function(f){if(f!==myStop){try{f()}catch(e){}}});if(onPlay){try{onPlay()}catch(e){}}}
+  window.__ladStop=function(){(window.__ladders||[]).forEach(function(f){try{f()}catch(e){}})};
+  function play(i,force){var g=group(i),a=g[0],b=g[1];if(!force&&cur&&cur.a===a&&cur.b===b){stop();return}(window.__vp||[]).forEach(function(f){try{f()}catch(e){}});others();
    cancelAnimationFrame(raf);if(src){try{src.onended=null;src.stop()}catch(e){}src=null}
    var q;for(q=a;q<=b;q++)heard[q]=1;
    if(!hinted&&J[0]&&!link[0]&&Object.keys(heard).length>=n){J[0].classList.add("hint");dotW.start();if(onHeard)onHeard()}
@@ -813,6 +878,16 @@ function start(C){
 
  // ── запуск: точки «печатает», реплика, точки, голосовое с дорожкой звука (его можно слушать и ставить на повтор), затем панель выезжает снизу
  function afterVoice(){
+  if(DUO){
+   partStash();var f=-1;ARR.forEach(function(x,i){if(f<0&&!x.S.solved&&!(x.S.until&&Date.now()<x.S.until))f=i});
+   if(f>=0){if(f!==PI)partLoad(f);duoMeasure();later(openPanel,600);return}
+   var allS=ARR.every(function(x){return x.S.solved});
+   if(allS){var bk=Math.max(ARR[0].S.solvedAt||Date.now(),ARR[1].S.solvedAt||Date.now())+LOCK_H*3600000;
+    later(function(){msg("","Этот диалог уже пройден. Приходи через "+leftTxt(bk-Date.now())+" ("+atTxt(bk)+"), повторим.");later(function(){typing(900,exitBtn)},700)},500);
+    setInterval(function(){if(Date.now()>=bk)location.reload()},30000);return}
+   var un=Math.min.apply(0,ARR.filter(function(x){return !x.S.solved}).map(function(x){return x.S.until||0}));
+   later(function(){msg("hint bad","Попытки закончились. Следующая попытка откроется "+atTxt(un)+".");panel.classList.add("locked");$("#lc").textContent=leftTxt(un-Date.now());$("#lt").innerHTML="Откроется <span>"+atTxt(un)+"</span>"},500);
+   setInterval(function(){if(Date.now()>=un)location.reload()},30000);return}
   if(S.solved){
    // уже решено в прошлый раз: ответ заново не показываем, говорим, когда приходить (срок как у блокировки попыток); старые записи без метки отсчитываются с этого входа
    if(!S.solvedAt){S.solvedAt=Date.now();save()}
@@ -821,6 +896,7 @@ function start(C){
    setInterval(function(){if(Date.now()>=back)location.reload()},30000);return}
   if(locked()){later(function(){msg("hint bad","Попытки закончились. Следующая попытка откроется "+atTxt(S.until)+".");lockUi();statLine(0)},500);setInterval(function(){if(S.until&&Date.now()>=S.until)location.reload();else $("#lc").textContent=leftTxt(S.until-Date.now())},30000);return}
   draw();later(openPanel,600)}
+ var LP2=DUO?loadBuf("a/"+C.d.a+".mp3"):null,LP2v=null;if(LP2)LP2.then(function(v){LP2v=v});
  var AU,SU,LPv=null;AP.then(function(v){AU=v;TS.track("audio_ready",{props:{ok:!!v}})});SP.then(function(v){SU=v});if(LP)LP.then(function(v){LPv=v});
  // слушание. Первое голосовое: следующее сообщение выходит только после того, как человек дослушал его до конца; если он не нажимал играть, через 12 с мягкая подсказка.
  function heard(vc){return new Promise(function(res){vc.ended.then(function(){later(res,400)});later(function(){if(!vc.played())sys("Нажми кнопку воспроизведения, чтобы послушать")},12000)})}
@@ -835,11 +911,11 @@ function start(C){
   TS.track("ready",{props:{}});
   // вернулся до конца таймера (уже решено или попытки кончились): событие для статистики
   if(S.solved||locked()){TS.track("early_return",{props:{why:S.solved?"solved":"locked",left:Math.max(0,Math.round(((S.solved?(S.solvedAt||Date.now())+LOCK_H*3600000:S.until)-Date.now())/1000))}})}
-  if(S.solved){afterVoice();return}
+  if(DUO?ARR.every(function(x){return x.S.solved}):S.solved){afterVoice();return}
   typing(TYPE_FIRST,function(){
    TS.step("q_text");msg("","Послушай ещё раз");
    later(function(){typing(TYPE_VOICE,function(){
-    if(C.l&&C.l.length){TS.step("ladder");var ld0=ladderBubble(LPv,C.l,null,function(){later(toPanel,1800)});if(ld0)return}
+    if(C.l&&C.l.length){TS.step("ladder");if(DUO){document.body.classList.add("duoDlg");sysT("1 фраза",function(){ladderBubble(LPv,C.l,null,function(){later(function(){sysT("2 фраза",function(){typing(TYPE_VOICE,function(){TS.step("ladder2");var ld2=ladderBubble(LP2v,C.d.l,null,function(){later(toPanel,1800)},2,function(){duoFollow(1)});if(!ld2)toPanel()},LP2)},500)},1200)},1,function(){duoFollow(0)})},400);return}var ld0=ladderBubble(LPv,C.l,null,function(){later(toPanel,1800)});if(ld0)return}
     if(!AU){msg("hint","Звука для этой фразы нет: прислушайтесь к видео.");toPanel();return}
     TS.step("voice1");var v1=audioBubble(AU.w,AK,false);
     if(C.l&&C.l.length){heard(v1).then(function(){typing(TYPE_NEXT,function(){TS.step("text2");msg("","Давай послушаем по словам");later(function(){typing(TYPE_VOICE,function(){TS.step("ladder");var ld=ladderBubble(LPv,C.l);later(toPanel,ld?7000:300)},LP)},REACT)})});return}
